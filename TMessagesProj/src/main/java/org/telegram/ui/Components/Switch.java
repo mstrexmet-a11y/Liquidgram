@@ -18,6 +18,8 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
+import android.graphics.LinearGradient;
+import android.graphics.Shader;
 import android.graphics.PixelFormat;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
@@ -56,6 +58,7 @@ public class Switch extends View implements Theme.Colorable {
     private boolean isChecked;
     private Paint paint;
     private Paint paint2;
+    private Paint glassPaint;
 
     private int drawIconType;
     private float iconProgress = 1.0f;
@@ -109,6 +112,9 @@ public class Switch extends View implements Theme.Colorable {
         paint2.setStyle(Paint.Style.STROKE);
         paint2.setStrokeCap(Paint.Cap.ROUND);
         paint2.setStrokeWidth(AndroidUtilities.dp(2));
+        // Shared Liquidgram glass finish for Telegram toggle switches.
+        glassPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        glassPaint.setDither(true);
 
         setHapticFeedbackEnabled(true);
     }
@@ -452,6 +458,19 @@ public class Switch extends View implements Theme.Colorable {
 
             rectF.set(x, y, x + width, y + AndroidUtilities.dpf2(14));
             canvasToDraw.drawRoundRect(rectF, AndroidUtilities.dpf2(7), AndroidUtilities.dpf2(7), paint);
+            if (a == 0) {
+                // Glossy reflection and a fine rim; retain the original theme tint.
+                glassPaint.setStyle(Paint.Style.FILL);
+                glassPaint.setShader(new LinearGradient(0, y, 0, y + AndroidUtilities.dpf2(14),
+                        0x52ffffff, 0x08ffffff, Shader.TileMode.CLAMP));
+                canvasToDraw.drawRoundRect(rectF, AndroidUtilities.dpf2(7), AndroidUtilities.dpf2(7), glassPaint);
+                glassPaint.setShader(null);
+                glassPaint.setStyle(Paint.Style.STROKE);
+                glassPaint.setStrokeWidth(AndroidUtilities.dpf2(0.8f));
+                glassPaint.setColor(0x66ffffff);
+                canvasToDraw.drawRoundRect(rectF, AndroidUtilities.dpf2(7), AndroidUtilities.dpf2(7), glassPaint);
+                glassPaint.setStyle(Paint.Style.FILL);
+            }
             canvasToDraw.drawCircle(tx, ty, AndroidUtilities.dpf2(10), paint);
 
             if (a == 0 && rippleDrawable != null) {
@@ -502,6 +521,22 @@ public class Switch extends View implements Theme.Colorable {
             canvasToDraw.drawCircle(tx, ty, AndroidUtilities.dp(8), paint);
 
             if (a == 0) {
+                // Glass thumb with a cool translucent gradient and upper specular shine.
+                glassPaint.setShader(new LinearGradient(tx - AndroidUtilities.dp(5), ty - AndroidUtilities.dp(8),
+                        tx + AndroidUtilities.dp(5), ty + AndroidUtilities.dp(8),
+                        new int[]{0xf7ffffff, 0xcceaf3ff, 0x99ffffff},
+                        new float[]{0f, 0.58f, 1f}, Shader.TileMode.CLAMP));
+                canvasToDraw.drawCircle(tx, ty, AndroidUtilities.dpf2(7.7f), glassPaint);
+                glassPaint.setShader(null);
+                glassPaint.setStyle(Paint.Style.STROKE);
+                glassPaint.setStrokeWidth(AndroidUtilities.dpf2(0.7f));
+                glassPaint.setColor(0x99ffffff);
+                canvasToDraw.drawCircle(tx, ty, AndroidUtilities.dpf2(7.7f), glassPaint);
+                glassPaint.setStyle(Paint.Style.FILL);
+                glassPaint.setColor(0x66ffffff);
+                rectF.set(tx - AndroidUtilities.dp(4.5f), ty - AndroidUtilities.dp(5.4f),
+                        tx + AndroidUtilities.dp(2.5f), ty - AndroidUtilities.dp(1.8f));
+                canvasToDraw.drawRoundRect(rectF, AndroidUtilities.dp(2), AndroidUtilities.dp(2), glassPaint);
                 if (iconDrawable != null) {
                     final float factor = animatorIconVisibility.getFloatValue();
                     if (factor > 0) {
