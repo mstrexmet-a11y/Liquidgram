@@ -379,6 +379,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         // Keep Gaussian blur at its minimum so the result is not merely a blurred panel.
         liquidTabsView = new LiquidGlassView(context);
         liquidTabsView.setClipChildren(false);
+        liquidTabsView.setMaxWidth(dp(328 + DialogsActivity.MAIN_TABS_MARGIN * 2));
         liquidTabsView.setPadding(
             dp(DialogsActivity.MAIN_TABS_MARGIN),
             dp(DialogsActivity.MAIN_TABS_MARGIN),
@@ -469,7 +470,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsViewBackground.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN - 0.334f));
         tabsView.setBackground(tabsViewBackground);
         // Keep the drawable path for menu/scrim occlusion; the QmDeve shader draws the visible glass.
-        tabsViewBackground.setAlpha(0);
+        tabsViewBackground.setAlpha(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ? 0 : 255);
 
         BlurredBackgroundDrawableViewFactory iBlur3FactoryFade = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
         iBlur3FactoryFade.setSourceRootView(viewPositionWatcher, contentView);
@@ -486,7 +487,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsViewWrapper = new FrameLayout(context);
         tabsViewWrapper.setOnClickListener(v -> {});
         tabsViewWrapper.addView(liquidTabsView, LayoutHelper.createFrame(
-            dp(328 + DialogsActivity.MAIN_TABS_MARGIN * 2),
+            LayoutHelper.MATCH_PARENT,
             DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS,
             Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL
         ));
