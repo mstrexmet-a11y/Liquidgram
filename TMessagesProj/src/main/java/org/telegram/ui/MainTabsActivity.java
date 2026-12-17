@@ -83,6 +83,7 @@ import org.telegram.utils.glass.source.GlassSourceColor;
 import org.telegram.utils.glass.source.GlassSourceRenderNode;
 import org.telegram.ui.Components.chat.ViewPositionWatcher;
 import org.telegram.ui.Components.glass.GlassTabView;
+import com.qmdeve.liquidglass.widget.LiquidGlassView;
 import org.telegram.ui.Stories.recorder.HintView2;
 import org.telegram.ui.Wallet.WalletActivity;
 
@@ -151,6 +152,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     private UpdateLayoutWrapper updateLayoutWrapper;
     private FrameLayout tabsViewWrapper;
     private MainTabsLayout tabsView;
+    private LiquidGlassView liquidTabsView;
     private BlurredBackgroundDrawable tabsViewBackground;
     private View fadeView;
 
@@ -373,6 +375,26 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsView.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN + 4), dp(DialogsActivity.MAIN_TABS_MARGIN + 4), dp(DialogsActivity.MAIN_TABS_MARGIN + 4), dp(DialogsActivity.MAIN_TABS_MARGIN + 4));
         tabsView.setMaxWidth(dp(328 + DialogsActivity.MAIN_TABS_MARGIN * 2));
 
+        // QmDeve AndroidLiquidGlassView: real AGSL refraction and chromatic dispersion.
+        // Keep Gaussian blur at its minimum so the result is not merely a blurred panel.
+        liquidTabsView = new LiquidGlassView(context);
+        liquidTabsView.setClipChildren(false);
+        liquidTabsView.setPadding(
+            dp(DialogsActivity.MAIN_TABS_MARGIN),
+            dp(DialogsActivity.MAIN_TABS_MARGIN),
+            dp(DialogsActivity.MAIN_TABS_MARGIN),
+            dp(DialogsActivity.MAIN_TABS_MARGIN)
+        );
+        liquidTabsView.setCornerRadius(dp(DialogsActivity.MAIN_TABS_HEIGHT / 2f));
+        liquidTabsView.setRefractionHeight(dp(30));
+        liquidTabsView.setRefractionOffset(dp(76));
+        liquidTabsView.setDispersion(0.72f);
+        liquidTabsView.setBlurRadius(0.01f);
+        liquidTabsView.setTintAlpha(0.035f);
+        liquidTabsView.setTouchEffectEnabled(true);
+        liquidTabsView.setElasticEnabled(false);
+        liquidTabsView.bind(viewPager);
+
         tabs = new GlassTabView[INDEX_PROFILE + 1];
         tabs[INDEX_CHATS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CHATS, R.string.MainTabsChats);
         tabs[INDEX_NEWS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.NEWS, R.string.NewsTitle);
@@ -414,6 +436,16 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                 viewPager.scrollToPosition(position);
             });
 
+            tabs[index].setOnTouchListener((v, event) -> {
+                final int action = event.getActionMasked();
+                if (action == MotionEvent.ACTION_DOWN) {
+                    liquidTabsView.setPressedEffect(true);
+                } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                    liquidTabsView.setPressedEffect(false);
+                }
+                return false;
+            });
+
             tabsView.addView(tabs[index]);
             tabsView.setViewVisible(view, true, false);
         }
@@ -436,6 +468,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsViewBackground.setRadius(dp(DialogsActivity.MAIN_TABS_HEIGHT / 2f));
         tabsViewBackground.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN - 0.334f));
         tabsView.setBackground(tabsViewBackground);
+        // Keep the drawable path for menu/scrim occlusion; the QmDeve shader draws the visible glass.
+        tabsViewBackground.setAlpha(0);
 
         BlurredBackgroundDrawableViewFactory iBlur3FactoryFade = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
         iBlur3FactoryFade.setSourceRootView(viewPositionWatcher, contentView);
@@ -447,9 +481,15 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         contentView.addView(fadeView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.BOTTOM));
 
+        liquidTabsView.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.CENTER));
+
         tabsViewWrapper = new FrameLayout(context);
         tabsViewWrapper.setOnClickListener(v -> {});
-        tabsViewWrapper.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+        tabsViewWrapper.addView(liquidTabsView, LayoutHelper.createFrame(
+            dp(328 + DialogsActivity.MAIN_TABS_MARGIN * 2),
+            DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS,
+            Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL
+        ));
         tabsViewWrapper.setClipToPadding(false);
         contentView.addView(tabsViewWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
 
@@ -1259,8 +1299,12 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsViewWrapper.setTranslationY(lerp(hiddenY, normalY, factor));
         tabsView.setClickable(factor > 1);
         tabsView.setEnabled(factor > 1);
-        tabsView.setAlpha(factor);
-        tabsView.setVisibility(factor > 0 ? View.VISIBLE : View.GONE);
+        tabsView.setAlpha(1f);
+        tabsView.setVisibility(View.VISIBLE);
+        if (liquidTabsView != null) {
+            liquidTabsView.setAlpha(factor);
+            liquidTabsView.setVisibility(factor > 0 ? View.VISIBLE : View.GONE);
+        }
     }
 
     @Override
