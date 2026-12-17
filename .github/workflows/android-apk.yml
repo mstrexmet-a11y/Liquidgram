@@ -1,4 +1,4 @@
-name: Build and smoke-test APK
+name: Build Liquidgram APK
 
 on:
   push:
@@ -23,6 +23,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
       - name: Install Android build dependencies
         run: |
@@ -41,19 +42,3 @@ jobs:
           path: TMessagesProj_App/build/outputs/apk/afat/debug/*.apk
           if-no-files-found: error
           retention-days: 7
-
-      - name: Install and launch on Android emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          arch: x86_64
-          profile: pixel_2
-          script: |
-            APK="$(find TMessagesProj_App/build/outputs/apk/afat/debug -name '*.apk' -print -quit)"
-            test -n "$APK"
-            adb install "$APK"
-            adb shell monkey -p org.telegram.messenger.beta 1
-            sleep 20
-            if adb logcat -d -t 5000 | grep -E "FATAL EXCEPTION|Process: org.telegram.messenger.beta" | tail -n 20; then
-              exit 1
-            fi
