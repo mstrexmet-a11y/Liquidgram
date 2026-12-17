@@ -58,3 +58,4 @@ jobs:
             if adb logcat -d -t 5000 | grep -E "FATAL EXCEPTION|Process: org.telegram.messenger.beta" | tail -n 20; then
               exit 1
             fi
+
