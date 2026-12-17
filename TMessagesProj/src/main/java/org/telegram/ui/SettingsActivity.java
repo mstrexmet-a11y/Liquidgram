@@ -348,7 +348,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         actionBarFadeView = new View(context);
         actionBarFadeView.setBackground(getBaseSimpleGlass().createActionBarFadeDrawable(actionBarFadeView));
         contentView.addView(actionBarFadeView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.TOP));
-        contentView.addView(simpleActionBar, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.FILL_HORIZONTAL | Gravity.TOP));
+        // Attach the settings list and its native header to the shared Liquid Glass engine.
+        // This records the scrolling content behind the header and gives the header real glass.
+        getBaseSimpleGlass().setViews(contentView, listView, simpleActionBar, resourceProvider);
 
         imageUpdater = new ImageUpdater(true, ImageUpdater.FOR_TYPE_USER, true);
         imageUpdater.setOpenWithFrontfaceCamera(true);
