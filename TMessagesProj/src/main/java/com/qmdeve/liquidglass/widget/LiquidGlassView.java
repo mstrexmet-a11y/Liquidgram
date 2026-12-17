@@ -62,6 +62,7 @@ public class LiquidGlassView extends ViewGroup {
     private boolean draggableEnabled = false;
     private boolean elasticEnabled = false;
     private boolean touchEffectEnabled = false;
+    private int maxWidthPx;
     private Config config;
     private LiquidTracker liquidTracker;
 
@@ -157,17 +158,33 @@ public class LiquidGlassView extends ViewGroup {
         }
     }
 
+    public void setMaxWidth(int maxWidthPx) {
+        if (this.maxWidthPx != maxWidthPx) {
+            this.maxWidthPx = maxWidthPx;
+            requestLayout();
+        }
+    }
+
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+        int width = MeasureSpec.getSize(widthMeasureSpec);
+        int height = MeasureSpec.getSize(heightMeasureSpec);
+        if (maxWidthPx > 0) {
+            width = Math.min(width, maxWidthPx);
+        }
 
-        // Measure all child views
+        int childWidth = Math.max(0, width - getPaddingLeft() - getPaddingRight());
+        int childHeight = Math.max(0, height - getPaddingTop() - getPaddingBottom());
+        int childWidthSpec = MeasureSpec.makeMeasureSpec(childWidth, MeasureSpec.EXACTLY);
+        int childHeightSpec = MeasureSpec.makeMeasureSpec(childHeight, MeasureSpec.EXACTLY);
+
         for (int i = 0; i < getChildCount(); i++) {
             View child = getChildAt(i);
             if (child.getVisibility() != GONE) {
-                measureChild(child, widthMeasureSpec, heightMeasureSpec);
+                child.measure(childWidthSpec, childHeightSpec);
             }
         }
+        setMeasuredDimension(width, height);
     }
 
     /**
