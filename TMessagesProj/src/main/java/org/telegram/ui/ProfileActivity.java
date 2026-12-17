@@ -3947,6 +3947,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
         viewPositionWatcher = new ViewPositionWatcher(fragmentView);
         scrimBlur3Factory.setSourceRootView(viewPositionWatcher, (ViewGroup) fragmentView);
+        // Profile header controls use the live profile capture as their Liquid Glass backdrop.
+        actionBar.setupGlass(scrimBlur3Factory, BlurredBackgroundProviderImpl.topPanel(resourceProvider));
 
         FrameLayout frameLayout = (FrameLayout) fragmentView;
 
